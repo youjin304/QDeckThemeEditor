@@ -68,7 +68,7 @@ def chip(color):
 
 class ThemeEditor(PanelDialog):
     def __init__(self, owner, initial, mode):
-        super().__init__(owner, "QDeck 主题编辑器")
+        super().__init__(owner, "QDeck 主题编辑器 1.1.0")
         self.setMinimumWidth(630)
         self.draft = validate(initial)
         self.image_choices = []
@@ -115,7 +115,11 @@ class ThemeEditor(PanelDialog):
         self.tile.setObjectName("themeTile")
         self.tile_layout = QVBoxLayout(self.tile)
         self.tile_layout.addWidget(label("CPU   ·   温度趋势", "muted"))
-        self.tile_layout.addWidget(label("46 °C", "metric", numeric=True))
+        metric = QHBoxLayout()
+        metric.addWidget(label("46 °C", "metric", numeric=True), 1)
+        self.hero = QLabel()
+        metric.addWidget(self.hero)
+        self.tile_layout.addLayout(metric)
         bars = QHBoxLayout()
         bars.setSpacing(3)
         for i, height in enumerate((10, 14, 24, 21, 17, 26, 34, 30, 23, 18, 19, 26, 20, 15, 13)):
@@ -182,7 +186,10 @@ class ThemeEditor(PanelDialog):
         self.hint.setWordWrap(True)
         self.body.addWidget(self.hint)
         footer = QHBoxLayout()
+        import layer_dialog
+        footer.addWidget(button("角色与纹理", lambda: layer_dialog.configure(self, ComboBox, button, label, dialog_file)))
         footer.addWidget(button("图标与弹窗", self.customize))
+        footer.addWidget(button("整页预览", lambda: layer_dialog.launch(self)))
         footer.addWidget(button("导入主题", self.import_theme))
 
         footer.addStretch()
@@ -237,7 +244,12 @@ class ThemeEditor(PanelDialog):
             #ram {{ color: {ram}; }} #gpu {{ color: {gpu}; }} #pagefile {{ color: {pagefile}; }}
             #sampleAction {{ background: {accent}; color: {on_accent}; padding: 8px; border-radius: {button}px; }}
         """.format(**p, radius=radius, button=(4, 8, 14)[style["corners"]], heading=15+style["type"]))
-        self.hint.setText(low_contrast(p) or "图片仅在本机取色。单独调色只修改当前预览的浅色或深色方案。")
+        from qdeck_theme_pack import picture
+        layers = self.draft.get("layers", {})
+        self.hero.setVisible("cpu" in layers)
+        if "cpu" in layers:
+            self.hero.setPixmap(picture(layers["cpu"]["image"]).scaledToWidth(52, Qt.TransformationMode.SmoothTransformation))
+        self.hint.setText(low_contrast(p) or (f"主题 v2 · {len(layers)} 个装饰区域 · 需要支持 v2 的 QDeck" if layers else "") or "图片仅在本机取色。单独调色只修改当前预览的浅色或深色方案。")
 
     def choose(self, color):
         return QColorDialog.getColor(QColor(color), self, "选取颜色",
@@ -260,6 +272,8 @@ class ThemeEditor(PanelDialog):
         theme = from_seed(seed, name)
         theme["style"] = self.draft["style"].copy()
         theme["icons"] = self.draft["icons"].copy()
+        if "layers" in self.draft:
+            theme.update(version=2, layers=self.draft["layers"])
         self.replace(theme)
 
     def replace(self, theme):
