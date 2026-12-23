@@ -5,7 +5,7 @@ a = Analysis([str(root / 'qdeck_theme_editor.py')],
              datas=[(str(root / 'data/desktop.json'), 'data')],
              excludes=['tkinter','numpy','matplotlib','PySide6.QtQml','PySide6.QtQuick'],
              optimize=1)
-plugins = {'qwindows.dll', 'qjpeg.dll', 'qico.dll'}
+plugins = {'qwindows.dll', 'qjpeg.dll', 'qgif.dll', 'qico.dll'}
 a.binaries = [item for item in a.binaries if 'pyside6/plugins/' not in item[0].replace(chr(92), '/').lower()
               or Path(item[0]).name.lower() in plugins]
 pyz = PYZ(a.pure)

@@ -1,6 +1,6 @@
 # QDeck 主题编辑器
 
-当前源码版本为 **主题编辑器 1.1.0**。[图层主题制作与兼容指南](docs/Theme-v2.md) · 下载页版本以 Release 标记为准。
+当前源码版本为 **主题编辑器 1.1.0**。[排版、图标与状态表情 v3](docs/Theme-v3.md) · [图层主题制作与兼容指南](docs/Theme-v2.md) · 下载页版本以 Release 标记为准。
 
 为 [QDeck](https://github.com/youjin304/QDeck) 5.36.9 及更高版本制作主题。编辑器可独立运行，支持 Windows x64。图片仅在本机取色。
 

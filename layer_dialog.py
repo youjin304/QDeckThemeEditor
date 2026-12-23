@@ -100,7 +100,9 @@ def configure(editor, ComboBox, button, label, dialog_file):
     box.addLayout(footer)
     select()
     if dialog.exec():
-        if layers:editor.draft.update(version=2,layers=layers)
+        if "layout" in editor.draft:
+            editor.draft.update(version=3,layers=layers)
+        elif layers:editor.draft.update(version=2,layers=layers)
         else:
             editor.draft.pop("layers",None)
             editor.draft["version"]=1

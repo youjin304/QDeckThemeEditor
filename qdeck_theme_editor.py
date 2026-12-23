@@ -186,7 +186,8 @@ class ThemeEditor(PanelDialog):
         self.hint.setWordWrap(True)
         self.body.addWidget(self.hint)
         footer = QHBoxLayout()
-        import layer_dialog
+        import layer_dialog, layout_editor
+        footer.addWidget(button("排版与控件", lambda: layout_editor.configure(self, button, label, ComboBox, dialog_file)))
         footer.addWidget(button("角色与纹理", lambda: layer_dialog.configure(self, ComboBox, button, label, dialog_file)))
         footer.addWidget(button("图标与弹窗", self.customize))
         footer.addWidget(button("整页预览", lambda: layer_dialog.launch(self)))
@@ -249,6 +250,9 @@ class ThemeEditor(PanelDialog):
         self.hero.setVisible("cpu" in layers)
         if "cpu" in layers:
             self.hero.setPixmap(picture(layers["cpu"]["image"]).scaledToWidth(52, Qt.TransformationMode.SmoothTransformation))
+        if "layout" in self.draft:
+            self.hint.setText(low_contrast(p) or f"主题 v3 · 自定义排版 · {len(layers)} 个装饰区域 · 需使用支持 v3 的主程序")
+            return
         self.hint.setText(low_contrast(p) or (f"主题 v2 · {len(layers)} 个装饰区域 · 需要支持 v2 的 QDeck" if layers else "") or "图片仅在本机取色。单独调色只修改当前预览的浅色或深色方案。")
 
     def choose(self, color):
@@ -273,7 +277,9 @@ class ThemeEditor(PanelDialog):
         theme["style"] = self.draft["style"].copy()
         theme["icons"] = self.draft["icons"].copy()
         if "layers" in self.draft:
-            theme.update(version=2, layers=self.draft["layers"])
+            theme.update(version=self.draft["version"], layers=self.draft["layers"])
+            if "layout" in self.draft:
+                theme["layout"] = self.draft["layout"]
         self.replace(theme)
 
     def replace(self, theme):
@@ -327,6 +333,9 @@ class ThemeEditor(PanelDialog):
             payload = json.dumps(self.snapshot(), ensure_ascii=False, indent=2).encode("utf-8")
         except ValueError as error:
             self.hint.setText(str(error))
+            return
+        if len(payload) > (262144 if self.draft["version"] == 1 else 2097152):
+            self.hint.setText("主题过大，请减少素材或动画帧数。")
             return
         path = dialog_file(self, "导出主题", "QDeck.theme.json", "QDeck 主题 (*.json)", save=True)
         if not path:
