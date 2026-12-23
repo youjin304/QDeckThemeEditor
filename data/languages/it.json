@@ -311,5 +311,12 @@
   "当前电源方案": "Prestazioni",
   "可用": "",
   "第": "#",
-  "模拟数据": "Demo"
+  "模拟数据": "Demo",
+  "选中高亮": "Selezione",
+  "纯色": "Riempimento",
+  "描边": "Bordo",
+  "胶囊": "Pillola",
+  "自定义模式 · 选中": "Manuale ✓",
+  "只读监控 · 选中": "Sola lettura ✓",
+  "跟随曲线 · 选中": "Curva ✓"
 }

@@ -354,5 +354,12 @@
   "读写": "Read/write",
   "清洁 60 秒": "Clean for 60 s",
   "切换按键屏蔽": "Toggle key blocking",
-  "独立显卡": "Discrete GPU"
+  "独立显卡": "Discrete GPU",
+  "选中高亮": "Selection",
+  "纯色": "Fill",
+  "描边": "Outline",
+  "胶囊": "Pill",
+  "自定义模式 · 选中": "Custom ✓",
+  "只读监控 · 选中": "Read only ✓",
+  "跟随曲线 · 选中": "Use curve ✓"
 }

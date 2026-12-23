@@ -5,7 +5,7 @@ from PySide6.QtCore import Qt, QSize
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QFrame,
                                QSlider, QComboBox, QPushButton, QSizePolicy)
-from qdeck_theme_pack import default_layout, CARDS, METRICS, check_layout, picture
+from qdeck_theme_pack import default_layout, CARDS, METRICS, check_layout, picture, highlight_style
 
 
 def apply_layout(theme, spec):
@@ -75,12 +75,12 @@ class Designer(QDialog):
         self.board.setObjectName("board")
         self.board.setMinimumWidth(425)
         p = editor.draft[editor.mode]
-        self.board.setStyleSheet("""
+        self.board_style = """
             #board {{background:{bg}; border-radius:12px}}
             #board QPushButton {{color:{text}; background:{card}; border:1px solid {line}; border-radius:9px; padding:4px}}
             #board QPushButton:hover {{border-color:{accent}}}
             #board QPushButton:checked {{background:{selection}; color:{accent}; border:2px solid {accent}}}
-        """.format(**p))
+        """.format(**p)
         self.rows = QVBoxLayout(self.board)
         self.rows.setContentsMargins(12,12,12,12)
         content.addWidget(self.board, 1)
@@ -108,7 +108,8 @@ class Designer(QDialog):
             slider.valueChanged.connect(lambda n, k=key: self.adjust(k,n))
             setattr(self, key+"Control", slider)
             tools.addWidget(slider)
-        for key, title, options in [("switch","开关",["圆形","圆角方形","刻线"]),
+        for key, title, options in [("highlight","选中高亮",["默认","纯色","描边","胶囊"]),
+                                    ("switch","开关",["圆形","圆角方形","刻线"]),
                                     ("marker","风扇控制点",["圆形","方形","菱形","雪花"])]:
             line = QHBoxLayout()
             line.addWidget(label(title))
@@ -171,7 +172,10 @@ class Designer(QDialog):
         if key == "width":
             self.spec["widths"][self.selected] = value
         else:
-            self.spec[key] = value
+            if key == "highlight" and not value:
+                self.spec.pop(key, None)
+            else:
+                self.spec[key] = value
         self.refresh()
 
     def exchange(self, source, target):
@@ -207,6 +211,9 @@ class Designer(QDialog):
 
     def refresh(self):
         check_layout(self.spec)
+        palette = self.editor.draft[self.editor.mode]
+        skin = highlight_style(palette, self.spec.get("highlight", 0), 9)
+        self.board.setStyleSheet(self.board_style + "#board QPushButton:checked {" + skin + "}")
         while self.rows.count():
             line = self.rows.takeAt(0).layout()
             while line.count():
@@ -254,7 +261,7 @@ class Designer(QDialog):
         self.widthControl.setEnabled(metric and len(rows[i])>1)
         lang.put(self.labels["width"], "相对宽度   "+(str(widths[self.selected]) if self.widthControl.isEnabled() else "整行"))
         lang.put(self.labels["gap"], f'卡片间距   {self.spec["gap"]} px')
-        for key in ("width","gap","switch","marker"):
+        for key in ("width","gap","switch","marker","highlight"):
             control = getattr(self,key+"Control")
             control.blockSignals(True)
             if key == "width":
@@ -262,7 +269,7 @@ class Designer(QDialog):
             elif key == "gap":
                 control.setValue(self.spec[key])
             else:
-                control.setCurrentIndex(self.spec[key])
+                control.setCurrentIndex(self.spec.get(key, 0))
             control.blockSignals(False)
         lang.put(self.note, "点击左侧卡片调整位置。拆行后小窗可能需要滚动，完成后可整页预览。" if len(rows)>4
                           else "拖动交换监控卡片，拖到整行卡片可交换整行。点击卡片可微调。")

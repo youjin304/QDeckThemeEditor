@@ -311,5 +311,12 @@
   "当前电源方案": "Wydajność",
   "可用": "",
   "第": "#",
-  "模拟数据": "Demo"
+  "模拟数据": "Demo",
+  "选中高亮": "Zaznaczenie",
+  "纯色": "Wypełnienie",
+  "描边": "Obrys",
+  "胶囊": "Kapsułka",
+  "自定义模式 · 选中": "Własny ✓",
+  "只读监控 · 选中": "Tylko odczyt ✓",
+  "跟随曲线 · 选中": "Krzywa ✓"
 }

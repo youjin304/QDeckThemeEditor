@@ -311,5 +311,12 @@
   "当前电源方案": "Desempenho",
   "可用": "",
   "第": "#",
-  "模拟数据": "Demo"
+  "模拟数据": "Demo",
+  "选中高亮": "Seleção",
+  "纯色": "Cor sólida",
+  "描边": "Contorno",
+  "胶囊": "Pílula",
+  "自定义模式 · 选中": "Pessoal ✓",
+  "只读监控 · 选中": "Só leitura ✓",
+  "跟随曲线 · 选中": "Usar curva ✓"
 }

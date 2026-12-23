@@ -1,5 +1,7 @@
 # 爱音的圣诞节 · Anon Christmas
 
+[繁體中文](../../docs/i18n/zh-TW/templates/anon-christmas/README.md) · [English](../../docs/i18n/en/templates/anon-christmas/README.md) · [日本語](../../docs/i18n/ja/templates/anon-christmas/README.md) · [한국어](../../docs/i18n/ko/templates/anon-christmas/README.md) · [Deutsch](../../docs/i18n/de/templates/anon-christmas/README.md) · [Français](../../docs/i18n/fr/templates/anon-christmas/README.md) · [Español](../../docs/i18n/es/templates/anon-christmas/README.md) · [Português (Brasil)](../../docs/i18n/pt-BR/templates/anon-christmas/README.md) · [Italiano](../../docs/i18n/it/templates/anon-christmas/README.md) · [Русский](../../docs/i18n/ru/templates/anon-christmas/README.md) · [Türkçe](../../docs/i18n/tr/templates/anon-christmas/README.md) · [Bahasa Indonesia](../../docs/i18n/id/templates/anon-christmas/README.md) · [Tiếng Việt](../../docs/i18n/vi/templates/anon-christmas/README.md) · [Polski](../../docs/i18n/pl/templates/anon-christmas/README.md)
+
 这是以《BanG Dream! It's MyGO!!!!!》千早爱音为主题的非官方同人示例。三个文件都是编辑器导出的完整 v3 主题，内含显示所需的图片数据。
 
 | 下载成品 | 适合体验的功能 |

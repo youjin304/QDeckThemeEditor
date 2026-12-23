@@ -1,5 +1,7 @@
 # QDeck 主题编辑器
 
+[繁體中文](i18n/zh-TW/docs/README.md) · [English](i18n/en/docs/README.md) · [日本語](i18n/ja/docs/README.md) · [한국어](i18n/ko/docs/README.md) · [Deutsch](i18n/de/docs/README.md) · [Français](i18n/fr/docs/README.md) · [Español](i18n/es/docs/README.md) · [Português (Brasil)](i18n/pt-BR/docs/README.md) · [Italiano](i18n/it/docs/README.md) · [Русский](i18n/ru/docs/README.md) · [Türkçe](i18n/tr/docs/README.md) · [Bahasa Indonesia](i18n/id/docs/README.md) · [Tiếng Việt](i18n/vi/docs/README.md) · [Polski](i18n/pl/docs/README.md)
+
 适用于 QDeck 5.36.9 及以上版本的主题格式 v1。编辑器独立运行，制作完成后可关闭。
 
 ![主题编辑器](preview.png)
