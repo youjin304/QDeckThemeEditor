@@ -4,7 +4,8 @@ import math
 import json
 from pathlib import Path
 
-from PySide6.QtCore import QIODevice, QSaveFile, Qt
+import qdeck_i18n as lang
+from PySide6.QtCore import QSettings, QIODevice, QSaveFile, Qt
 from PySide6.QtGui import QColor, QIcon, QPixmap
 from PySide6.QtWidgets import (QColorDialog, QFrame, QGridLayout, QHBoxLayout,
                                QLineEdit, QVBoxLayout, QWidget)
@@ -57,7 +58,7 @@ def button(text, callback, primary=False):
 
 def dialog_file(owner, title, directory="", filters="", save=False):
     chooser = QFileDialog.getSaveFileName if save else QFileDialog.getOpenFileName
-    return chooser(owner, title, directory, filters)[0]
+    return chooser(owner, lang.tr(title), directory, filters)[0]
 
 
 def chip(color):
@@ -69,6 +70,16 @@ def chip(color):
 class ThemeEditor(PanelDialog):
     def __init__(self, owner, initial, mode):
         super().__init__(owner, "QDeck 主题编辑器 1.1.0")
+        self.preferences = QSettings("QDeck", "ThemeEditor")
+        selected = self.preferences.value("language", "system")
+        lang.load(selected)
+        header = self.body.takeAt(0).widget()
+        bar = QHBoxLayout()
+        bar.addWidget(header, 1)
+        bar.addWidget(label("语言"))
+        bar.addWidget(lang.selector(ComboBox(), selected,
+                                    lambda code: self.preferences.setValue("language", code), self))
+        self.body.addLayout(bar)
         self.setMinimumWidth(630)
         self.draft = validate(initial)
         self.image_choices = []
@@ -171,6 +182,7 @@ class ThemeEditor(PanelDialog):
         self.role = ComboBox()
         self.role.setAccessibleName("选择调色部位")
         self.role.setMaxVisibleItems(12)
+        self.role.setMinimumWidth(185)
         self.role.setToolTip("选择要修改的界面颜色，再点击下方色块")
         for key, title in ROLES.items():
             self.role.addItem(title, key)
@@ -197,6 +209,7 @@ class ThemeEditor(PanelDialog):
         footer.addWidget(button("导出主题", self.export_theme, primary=True))
         self.body.addLayout(footer)
         self.render()
+        lang.translate_tree(self)
 
     def change_variant(self, index):
         self.mode = MODES[index]
@@ -251,9 +264,9 @@ class ThemeEditor(PanelDialog):
         if "cpu" in layers:
             self.hero.setPixmap(picture(layers["cpu"]["image"]).scaledToWidth(52, Qt.TransformationMode.SmoothTransformation))
         if "layout" in self.draft:
-            self.hint.setText(low_contrast(p) or f"主题 v3 · 自定义排版 · {len(layers)} 个装饰区域 · 需使用支持 v3 的主程序")
+            lang.put(self.hint, low_contrast(p) or f"主题 v3 · 自定义排版 · {len(layers)} 个装饰区域 · 需使用支持 v3 的主程序")
             return
-        self.hint.setText(low_contrast(p) or (f"主题 v2 · {len(layers)} 个装饰区域 · 需要支持 v2 的 QDeck" if layers else "") or "图片仅在本机取色。单独调色只修改当前预览的浅色或深色方案。")
+        lang.put(self.hint, low_contrast(p) or (f"主题 v2 · {len(layers)} 个装饰区域 · 需要支持 v2 的 QDeck" if layers else "") or "图片仅在本机取色。单独调色只修改当前预览的浅色或深色方案。")
 
     def choose(self, color):
         return QColorDialog.getColor(QColor(color), self, "选取颜色",
@@ -301,7 +314,7 @@ class ThemeEditor(PanelDialog):
             try:
                 self.load_image(path)
             except (OSError, ValueError) as error:
-                self.hint.setText(str(error))
+                lang.put(self.hint, str(error))
 
     def load_image(self, path):
         self.image_choices = image_seeds(path)
@@ -319,7 +332,7 @@ class ThemeEditor(PanelDialog):
         try:
             theme = load_theme(path)
         except (OSError, ValueError, RecursionError):
-            self.hint.setText("无法导入，请检查文件是否为完整的 QDeck 主题。")
+            lang.put(self.hint, "无法导入，请检查文件是否为完整的 QDeck 主题。")
             return
         self.samples.hide()
         self.name.setText(theme["name"])
@@ -332,10 +345,10 @@ class ThemeEditor(PanelDialog):
         try:
             payload = json.dumps(self.snapshot(), ensure_ascii=False, indent=2).encode("utf-8")
         except ValueError as error:
-            self.hint.setText(str(error))
+            lang.put(self.hint, str(error))
             return
         if len(payload) > (262144 if self.draft["version"] == 1 else 2097152):
-            self.hint.setText("主题过大，请减少素材或动画帧数。")
+            lang.put(self.hint, "主题过大，请减少素材或动画帧数。")
             return
         path = dialog_file(self, "导出主题", "QDeck.theme.json", "QDeck 主题 (*.json)", save=True)
         if not path:
@@ -343,17 +356,18 @@ class ThemeEditor(PanelDialog):
         if not path.lower().endswith(".json"):
             path += ".json"
             if Path(path).exists():
-                self.hint.setText("文件已存在，请换个文件名。")
+                lang.put(self.hint, "文件已存在，请换个文件名。")
                 return
         out = QSaveFile(path)
         if not out.open(QIODevice.OpenModeFlag.WriteOnly) or out.write(payload) != len(payload) or not out.commit():
-            self.hint.setText("保存失败，请检查目录权限。")
+            lang.put(self.hint, "保存失败，请检查目录权限。")
             return
-        self.hint.setText("已导出。打开 QDeck → 设置 → 主题与配色 → 导入主题。")
+        lang.put(self.hint, "已导出。打开 QDeck → 设置 → 主题与配色 → 导入主题。")
 
     def customize(self):
         dialog = ArtEditor(self)
         try:
+            lang.translate_tree(dialog)
             if dialog.exec():
                 self.draft = dialog.draft
                 self.render()
@@ -419,7 +433,7 @@ class ArtEditor(PanelDialog):
         for i, key in enumerate(ICONS):
             self.target.setItemIcon(i, decode_icon(icons[key]) if key in icons else QIcon())
         self.clear.setEnabled(self.target.currentData() in icons)
-        self.note.setText(f"已替换 {len(icons)} / {len(ICONS)} 项。建议使用透明底正方形图标，未替换的沿用默认图标。")
+        lang.put(self.note, f"已替换 {len(icons)} / {len(ICONS)} 项。建议使用透明底正方形图标，未替换的沿用默认图标。")
         self.draft["style"]["popup"] = self.shape.currentIndex()
         self.sample.setStyleSheet("""
             #popupPreview {{ background: {popup_bg}; border: 1px solid {popup_line}; border-radius: {radius}px; }}
@@ -435,7 +449,7 @@ class ArtEditor(PanelDialog):
                 self.draft["icons"][self.target.currentData()] = encode_icon(path)
                 self.refresh()
             except (OSError, ValueError) as error:
-                self.note.setText(str(error))
+                lang.put(self.note, str(error))
 
     def reset_icon(self):
         self.draft["icons"].pop(self.target.currentData(), None)

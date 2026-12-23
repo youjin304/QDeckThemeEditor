@@ -1,4 +1,5 @@
 from copy import deepcopy
+import qdeck_i18n as lang
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog,QVBoxLayout,QHBoxLayout,QLabel,QSlider,QSpinBox
 from PySide6.QtGui import QPainter
@@ -49,10 +50,10 @@ def configure(editor, ComboBox, button, label, dialog_file):
         for control in (size,opacity,align):control.setEnabled(bool(item))
         align.setEnabled(bool(item) and key!='tile')
         for i,k in enumerate(SLOTS):
-            target.setItemText(i,SLOTS[k]+("   ✓" if k in layers else ""))
+            target.setItemText(i,lang.tr(SLOTS[k])+("   ✓" if k in layers else ""))
         if not item:
-            canvas.setText("导入透明 PNG，最多 4096 边长、800 万像素")
-            note.setText("未放置素材。装饰区自动收起。")
+            lang.put(canvas, "导入透明 PNG，最多 4096 边长、800 万像素")
+            lang.put(note, "未放置素材。装饰区自动收起。")
             return
         item.update(size=size.value(),opacity=opacity.value(),align=align.currentIndex())
         out=QPixmap(412,200)
@@ -69,7 +70,7 @@ def configure(editor, ComboBox, button, label, dialog_file):
                 p.setOpacity(item['opacity']/100)
                 p.drawPixmap((412-n)*align.currentIndex()//2,(200-n)//2,n,n,image)
         canvas.setPixmap(out)
-        note.setText("纹理最多 13% 不透明度。" if key=='tile' else "实际尺寸受安全区域限制。点击整页预览检查布局。")
+        lang.put(note, "纹理最多 13% 不透明度。" if key=='tile' else "实际尺寸受安全区域限制。点击整页预览检查布局。")
     def select():
         item=layers.get(target.currentData(),{})
         for control,method,val in ((size,size.setValue,item.get("size",56)),(opacity,opacity.setValue,item.get("opacity",100)),(align,align.setCurrentIndex,item.get("align",1))):
@@ -83,7 +84,7 @@ def configure(editor, ComboBox, button, label, dialog_file):
                 key=target.currentData()
                 layers.setdefault(key,dict(size=56,opacity=100,align=1))['image']=pixels
                 select()
-            except (ValueError,OSError) as e:note.setText(str(e))
+            except (ValueError,OSError) as e:lang.put(note, str(e))
     def remove():
         layers.pop(target.currentData(),None)
         select()
@@ -99,6 +100,7 @@ def configure(editor, ComboBox, button, label, dialog_file):
     footer.addWidget(button("完成",dialog.accept,primary=True))
     box.addLayout(footer)
     select()
+    lang.translate_tree(dialog)
     if dialog.exec():
         if "layout" in editor.draft:
             editor.draft.update(version=3,layers=layers)
@@ -116,16 +118,16 @@ def launch(editor):
     root=Path(sys.executable if getattr(sys,"frozen",False) else __file__).resolve().parent
     exe=root/"QDeck"/"QDeck.exe"
     if not exe.is_file():
-        editor.hint.setText("请将编辑器放在实验包的 QDeck 文件夹旁边。")
+        lang.put(editor.hint, "请将编辑器放在实验包的 QDeck 文件夹旁边。")
         return
     try:
         theme=editor.snapshot()
         folder=Path(tempfile.mkdtemp(prefix="QDeckPreview-"))
         cfg=folder/"config.json"
         cfg.write_text(json.dumps(dict(version=8,ui=dict(themes=[theme],active_theme=theme["name"],
-            theme_variant=editor.mode,color_mode="custom")),ensure_ascii=False),"utf8")
+            language=lang.current,theme_variant=editor.mode,color_mode="custom")),ensure_ascii=False),"utf8")
         subprocess.Popen([str(exe),"--sim","--config",str(cfg)],cwd=folder,
                          env={**os.environ,"APPDATA":str(folder),"LOCALAPPDATA":str(folder),
                               "PYINSTALLER_RESET_ENVIRONMENT":"1"})
-        editor.hint.setText("已打开独立模拟窗口。可切换页面、悬停或按下控件检查。")
-    except (OSError,ValueError) as e:editor.hint.setText(str(e))
+        lang.put(editor.hint, "已打开独立模拟窗口。可切换页面、悬停或按下控件检查。")
+    except (OSError,ValueError) as e:lang.put(editor.hint, str(e))

@@ -2,6 +2,7 @@
 import base64
 from copy import deepcopy
 from pathlib import Path
+import qdeck_i18n as lang
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QImage, QImageReader, QPainter
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QLabel
@@ -99,15 +100,15 @@ def customize(designer, button, label, combo_type, dialog_file):
         icons = [decode_icon(f) for f in faces.get(key,[])]
         index = 0
         for i,k in enumerate(FACES):
-            target.setItemText(i,FACES[k]+("   ✓" if k in faces else ""))
-        info.setText("开关仅支持静态图，实际显示 14 px。" if key.startswith("switch")
+            target.setItemText(i,lang.tr(FACES[k])+("   ✓" if k in faces else ""))
+        lang.put(info, "开关仅支持静态图，实际显示 14 px。" if key.startswith("switch")
                      else "选中时显示 24 px。支持 PNG 或最多 6 帧 GIF，每帧 160 ms。")
         if icons:
             draw()
             if len(icons)>1:
                 timer.start()
         else:
-            canvas.setText("未设置")
+            lang.put(canvas, "未设置")
 
     def reuse():
         faces[target.currentData()] = [encode(picture(layers[source.currentData()]["image"]).toImage())]
@@ -122,7 +123,7 @@ def customize(designer, button, label, combo_type, dialog_file):
                 faces[key] = read_frames(path,1 if single else 6)
                 refresh()
             except (ValueError,OSError) as error:
-                info.setText(str(error))
+                lang.put(info, str(error))
 
     def remove():
         faces.pop(target.currentData(), None)
@@ -140,6 +141,7 @@ def customize(designer, button, label, combo_type, dialog_file):
     box.addLayout(bottom)
     target.currentIndexChanged.connect(refresh)
     refresh()
+    lang.translate_tree(dialog)
     if dialog.exec():
         designer.remember()
         designer.spec["faces"] = faces

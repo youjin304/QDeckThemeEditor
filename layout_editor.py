@@ -1,5 +1,6 @@
 """Visual layout designer. It only exports validated data."""
 from copy import deepcopy
+import qdeck_i18n as lang
 from PySide6.QtCore import Qt, QSize
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QFrame,
@@ -25,7 +26,7 @@ def apply_layout(theme, spec):
 
 class CardButton(QPushButton):
     def __init__(self, designer, key):
-        super().__init__(CARDS[key])
+        super().__init__(lang.tr(CARDS[key]))
         self.designer = designer
         self.key = key
         self.setToolTip("拖到另一张卡片可交换位置")
@@ -224,7 +225,7 @@ class Designer(QDialog):
                 b = CardButton(self, key)
                 mode = self.spec["headers"].get(key,0)
                 if mode >= 3 and key in self.editor.draft.get("layers",{}) and mode % 3 != 2:
-                    b.setText("")
+                    lang.put(b, "")
                     b.setAccessibleName(CARDS[key])
                     b.setToolTip(CARDS[key])
                 b.setAutoDefault(False)
@@ -248,11 +249,11 @@ class Designer(QDialog):
         for b, enabled in zip(self.actions, [j>0,j<len(rows[i])-1,i>0,i<len(rows)-1,
                                             len(rows[i])>1,self.merge_index is not None]):
             b.setEnabled(enabled)
-        self.title.setText(CARDS[self.selected]+"  ·  第 "+str(i+1)+" 行")
+        lang.put(self.title, CARDS[self.selected]+"  ·  #"+str(i+1))
         self.back.setEnabled(bool(self.history))
         self.widthControl.setEnabled(metric and len(rows[i])>1)
-        self.labels["width"].setText("相对宽度   "+(str(widths[self.selected]) if self.widthControl.isEnabled() else "整行"))
-        self.labels["gap"].setText(f'卡片间距   {self.spec["gap"]} px')
+        lang.put(self.labels["width"], "相对宽度   "+(str(widths[self.selected]) if self.widthControl.isEnabled() else "整行"))
+        lang.put(self.labels["gap"], f'卡片间距   {self.spec["gap"]} px')
         for key in ("width","gap","switch","marker"):
             control = getattr(self,key+"Control")
             control.blockSignals(True)
@@ -263,12 +264,13 @@ class Designer(QDialog):
             else:
                 control.setCurrentIndex(self.spec[key])
             control.blockSignals(False)
-        self.note.setText("点击左侧卡片调整位置。拆行后小窗可能需要滚动，完成后可整页预览。" if len(rows)>4
+        lang.put(self.note, "点击左侧卡片调整位置。拆行后小窗可能需要滚动，完成后可整页预览。" if len(rows)>4
                           else "拖动交换监控卡片，拖到整行卡片可交换整行。点击卡片可微调。")
 
 
 def configure(editor, button, label, combo_type, dialog_file):
     dialog = Designer(editor, button, label, combo_type, dialog_file)
+    lang.translate_tree(dialog)
     if dialog.exec():
         editor.draft = apply_layout(editor.draft, dialog.spec)
         editor.render()
@@ -294,7 +296,7 @@ def headings(designer, button, label, combo_type):
         if art:
             preview.setPixmap(picture(art["image"]).scaledToWidth(40,Qt.TransformationMode.SmoothTransformation))
         else:
-            preview.setText("无图")
+            lang.put(preview, "无图")
         choice = combo_type()
         choice.setObjectName(key)
         choice.addItems(["原图标 + 右侧装饰", "用角色替换原图标", "只用原图标"])
@@ -324,6 +326,7 @@ def headings(designer, button, label, combo_type):
     footer.addWidget(button("取消",dialog.reject))
     footer.addWidget(button("保存显示方式",dialog.accept,primary=True))
     box.addLayout(footer)
+    lang.translate_tree(dialog)
     if dialog.exec():
         designer.remember()
         for key,(choice,hidden) in controls.items():

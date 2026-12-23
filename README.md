@@ -1,5 +1,9 @@
 # QDeck 主题编辑器
 
+简体中文 · [繁體中文](docs/i18n/zh-TW.md) · [English](docs/i18n/en.md) · [日本語](docs/i18n/ja.md) · [한국어](docs/i18n/ko.md) · [Deutsch](docs/i18n/de.md) · [Français](docs/i18n/fr.md) · [Español](docs/i18n/es.md) · [Português (Brasil)](docs/i18n/pt-BR.md) · [Italiano](docs/i18n/it.md) · [Русский](docs/i18n/ru.md) · [Türkçe](docs/i18n/tr.md) · [Bahasa Indonesia](docs/i18n/id.md) · [Tiếng Việt](docs/i18n/vi.md) · [Polski](docs/i18n/pl.md)
+
+在右上角选择界面语言。排版、控件和状态图标请使用 QDeck 5.37 及以上版本。
+
 当前源码版本为 **主题编辑器 1.1.0**。[排版、图标与状态表情 v3](docs/Theme-v3.md) · [图层主题制作与兼容指南](docs/Theme-v2.md) · 下载页版本以 Release 标记为准。
 
 为 [QDeck](https://github.com/youjin304/QDeck) 5.36.9 及更高版本制作主题。编辑器可独立运行，支持 Windows x64。图片仅在本机取色。
@@ -28,7 +32,7 @@
 | 鸢尾 | 轻浮动 |
 | 晚樱、海湾、焦糖 | 静态 |
 
-主题格式 v1 只包含数据。动态效果由 QDeck 播放，主题无法加载脚本或访问硬件。关闭 QDeck 界面动效即可暂停。
+主题格式 v1 至 v3 只包含数据。动态效果由 QDeck 播放，主题无法加载脚本或访问硬件。关闭 QDeck 界面动效即可暂停。
 
 ## 从源码运行
 
